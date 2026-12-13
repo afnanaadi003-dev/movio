@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movio — 100% AI Cinema, E-Movies & AI Shorts Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: {
+              950: '#0a0a0d',
+              900: '#121218',
+              850: '#181822',
+              800: '#1f1f2c',
+              700: '#2b2b3d',
+            },
+            crimson: {
+              500: '#e11d48',
+              600: '#be123c',
+            },
+            violetglow: {
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #0a0a0d;
+      color: #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0a0d; }
+    ::-webkit-scrollbar-thumb { background: #2b2b3d; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #e11d48; }
+
+    /* Hide scrollbar for category slider */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 18px rgba(225, 29, 72, 0.25); }
+      50% { box-shadow: 0 0 28px rgba(139, 92, 246, 0.35); }
+    }
+    .cinema-glow { animation: pulseGlow 4s infinite ease-in-out; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-anim { animation: toastIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-void-950 text-slate-100 select-none">
+
+  <!-- ==================== TOP YOUTUBE-STYLE HEADER ==================== -->
+  <header class="h-16 bg-void-900/95 backdrop-blur-md border-b border-void-700/80 px-3 sm:px-5 flex items-center justify-between gap-3 sticky top-0 z-40">
+    <!-- Left: Brand & Catalog Switch -->
+    <div class="flex items-center gap-3">
+      <button onclick="switchPage('watch')" title="Cinema Watch & Left Suggestions" class="p-2 rounded-xl bg-void-850 hover:bg-void-800 border border-void-700 text-slate-300 lg:hidden">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div onclick="switchPage('watch')" class="flex items-center gap-2.5 cursor-pointer group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-crimson-500 via-crimson-600 to-violetglow-500 flex items-center justify-center shadow-lg shadow-crimson-500/30 group-hover:scale-105 transition">
+          <i class="fa-solid fa-play text-white text-sm ml-0.5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-white via-rose-200 to-violetglow-400 bg-clip-text text-transparent">Movio</span>
+            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-crimson-500/20 text-crimson-500 border border-crimson-500/40 font-bold">100% AI</span>
+          </div>
+          <p class="text-[10px] text-slate-400 font-mono hidden md:block">10,000 AI Movies • 500 Channels</p>
+        </div>
+      </div>
+
+      <!-- Quick View Tabs -->
+      <nav class="hidden xl:flex items-center gap-1.5 ml-4 bg-void-950 p-1 rounded-xl border border-void-800">
+        <button onclick="switchPage('watch')" data-page="watch" class="page-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson-500 text-white transition">
+          <i class="fa-solid fa-tv mr-1"></i> Cinema Player
+        </button>
+        <button onclick="switchPage('browse')" data-page="browse" class="page-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+          <i class="fa-solid fa-grid-2 mr-1"></i> 10,000 Catalog
+        </button>
+        <button onclick="switchPage('shorts')" data-page="shorts" class="page-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+          <i class="fa-solid fa-bolt mr-1 text-violetglow-400"></i> AI Shorts
+        </button>
+        <button onclick="switchPage('channel')" data-page="channel" class="page-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
+          <i class="fa-solid fa-user-astronaut mr-1 text-emerald-400"></i> My Channel
+        </button>
+      </nav>
+    </div>
+
+    <!-- Center: Global Search across 10,000 AI Movies & 500 Channels -->
+    <div class="flex-1 max-w-xl flex items-center gap-2">
+      <div class="relative flex-1">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+        <input id="globalSearchInput" type="text" oninput="handleGlobalSearch(this.value)"
+               placeholder="Search 10,000 AI movies, 500 channels, or '5000 Movies'..."
+               class="w-full pl-9 pr-20 py-2.5 rounded-full bg-void-950 border border-void-700 focus:border-violetglow-500 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none transition" />
+        <button onclick="clearGlobalSearch()" id="clearSearchBtn" class="hidden absolute right-3 top-2.5 text-[11px] font-mono text-slate-400 hover:text-white">
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Upload AI Movie, Movio Card Wallet, Subscription & Account -->
+    <div class="flex items-center gap-2">
+      <!-- Upload AI Movie / Cut Short -->
+      <button onclick="openUploadModal()" class="px-3 py-2 rounded-xl bg-void-850 hover:bg-void-800 border border-violetglow-500/40 text-violetglow-400 text-xs font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span class="hidden sm:inline">Upload AI</span>
+      </button>
+
+      <!-- Movio Virtual Card & Mobile Banking Wallet -->
+      <button onclick="openWalletModal()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-void-850 to-void-800 hover:border-crimson-500/60 border border-void-700 text-xs font-bold flex items-center gap-2 transition">
+        <i class="fa-solid fa-credit-card text-crimson-500"></i>
+        <span id="headerCardBalance" class="font-mono text-emerald-400">$25.00</span>
+        <span id="headerSubBadge" class="hidden md:inline-block px-1.5 py-0.5 rounded bg-void-950 text-[10px] font-mono text-slate-300 border border-void-700">FREE TIER</span>
+      </button>
+
+      <!-- Account / Channel Profile Button -->
+      <button onclick="openAccountOrChannel()" id="headerProfileBtn" class="px-3 py-2 rounded-xl bg-crimson-500 hover:bg-crimson-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-crimson-500/20 transition">
+        <i class="fa-solid fa-user-plus"></i>
+        <span id="headerAccountLabel" class="hidden sm:inline">Sign Up / Channel</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE / TABLET SECONDARY NAV STRIP -->
+  <div class="xl:hidden bg-void-900 border-b border-void-800 px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+    <button onclick="switchPage('watch')" data-page="watch" class="page-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson-500 text-white shrink-0">Cinema Player</button>
+    <button onclick="switchPage('browse')" data-page="browse" class="page-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-void-850 text-slate-300 shrink-0">10,000 Movies</button>
+    <button onclick="switchPage('shorts')" data-page="shorts" class="page-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-void-850 text-slate-300 shrink-0">AI Shorts</button>
+    <button onclick="switchPage('channel')" data-page="channel" class="page-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-void-850 text-slate-300 shrink-0">My Channel Studio</button>
+    <button onclick="openWalletModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-void-850 text-emerald-400 shrink-0">Card & Plans</button>
+  </div>
+
+  <!-- ==================== GLOBAL CATEGORY SLIDER BAR ==================== -->
+  <div class="bg-void-900/70 border-b border-void-800 px-3 sm:px-5 py-2.5 flex items-center gap-2">
+    <button onclick="scrollCategorySlider(-260)" class="w-8 h-8 rounded-full bg-void-850 hover:bg-void-700 border border-void-700 text-slate-300 flex items-center justify-center shrink-0 transition" title="Slide Left">
+      <i class="fa-solid fa-chevron-left text-xs"></i>
+    </button>
+
+    <div id="globalCategorySlider" class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth"></div>
+
+    <button onclick="scrollCategorySlider(260)" class="w-8 h-8 rounded-full bg-void-850 hover:bg-void-700 border border-void-700 text-slate-300 flex items-center justify-center shrink-0 transition" title="Slide Right">
+      <i class="fa-solid fa-chevron-right text-xs"></i>
+    </button>
+  </div>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW 1: YOUTUBE-STYLE WATCH PAGE (LEFT SUGGESTIONS + CENTER/RIGHT PLAYER) ==================== -->
+    <section id="view-watch" class="page-section max-w-[1750px] mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- LEFT SIDEBAR: VIDEO SUGGESTIONS & CATEGORY-BASED SEARCH SLIDER (4 Cols on Desktop) -->
+      <aside class="lg:col-span-4 xl:col-span-4 order-2 lg:order-1 bg-void-900 border border-void-700/80 rounded-2xl p-3.5 flex flex-col gap-3 h-fit lg:max-h-[calc(100vh-145px)] lg:sticky lg:top-20">
+        <div class="flex items-center justify-between border-b border-void-800 pb-2.5">
+          <div>
+            <h2 class="text-sm font-extrabold flex items-center gap-1.5 text-white">
+              <i class="fa-solid fa-wand-magic-sparkles text-crimson-500"></i>
+              <span>AI Movie Suggestions</span>
+            </h2>
+            <p class="text-[11px] text-slate-400 font-mono">10,000 AI Films • 5,000 on Movio Studios</p>
+          </div>
+          <button onclick="switchPage('browse')" class="text-[11px] font-bold text-violetglow-400 hover:underline">
+            View All 10k <i class="fa-solid fa-arrow-right ml-0.5"></i>
+          </button>
+        </div>
+
+        <!-- Left Panel Category-Based Search + Mini Slider -->
+        <div class="space-y-2">
+          <div class="relative">
+            <i class="fa-solid fa-filter absolute left-3 top-2.5 text-slate-400 text-[11px]"></i>
+            <input id="leftPanelSearchInput" type="text" oninput="filterLeftSuggestions()"
+                   placeholder="Filter left suggestions by title, AI model, channel..."
+                   class="w-full pl-8 pr-3 py-2 rounded-xl bg-void-950 border border-void-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-crimson-500" />
+          </div>
+
+          <!-- Left Category Slider Strip -->
+          <div class="flex items-center gap-1">
+            <button onclick="scrollLeftMiniSlider(-150)" class="p-1.5 rounded-lg bg-void-850 hover:bg-void-800 text-slate-400 text-[10px]">
+              <i class="fa-solid fa-caret-left"></i>
+            </button>
+            <div id="leftMiniCategorySlider" class="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth"></div>
+            <button onclick="scrollLeftMiniSlider(150)" class="p-1.5 rounded-lg bg-void-850 hover:bg-void-800 text-slate-400 text-[10px]">
+              <i class="fa-solid fa-caret-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Channel Quick Filter Pill (Highlighting the 5,000 Movies Channel) -->
+        <div class="flex items-center justify-between bg-void-950 px-3 py-2 rounded-xl border border-void-800">
+          <span class="text-[11px] text-slate-300 font-semibold truncate">
+            <i class="fa-solid fa-crown text-amber-400 mr-1"></i> Channel: <strong class="text-white">Movio 5000 Studios</strong>
+          </span>
+          <button onclick="toggleFlagshipChannelFilter()" id="flagshipFilterBtn" class="px-2.5 py-1 rounded-lg bg-void-800 hover:bg-crimson-500 text-[10px] font-mono font-bold text-slate-200 hover:text-white transition">
+            5,000 Movies
+          </button>
+        </div>
+
+        <!-- Scrollable Left Suggestions List -->
+        <div id="leftSuggestionsList" class="flex-1 overflow-y-auto space-y-2.5 pr-1 max-h-[560px]"></div>
+
+        <button onclick="loadMoreLeftSuggestions()" class="w-full py-2 rounded-xl bg-void-850 hover:bg-void-800 border border-void-700 text-xs font-bold text-slate-300 transition">
+          Load More From 10,000 Catalog
+        </button>
+      </aside>
+
+      <!-- CENTER / RIGHT: YOUTUBE-STYLE AI CINEMA PLAYER & DETAILS (8 Cols on Desktop) -->
+      <div class="lg:col-span-8 xl:col-span-8 order-1 lg:order-2 space-y-4">
+
+        <!-- AI Cinema Video Player Frame -->
+        <div id="playerContainer" class="relative w-full aspect-video bg-black rounded-2xl overflow-hidden border border-void-700 shadow-2xl cinema-glow group">
+          <!-- Procedural Generative AI Cinema Canvas (100% AI Art, Zero Real Footage) -->
+          <canvas id="aiCinemaCanvas" class="w-full h-full block"></canvas>
+
+          <!-- Top Overlay Metadata Badge -->
+          <div class="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-10">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur border border-white/10 text-[11px] font-mono font-bold text-crimson-500 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-crimson-500 animate-ping"></span> AI GEN ENGINE
+              </span>
+              <span id="playerModelBadge" class="px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur border border-white/10 text-[11px] font-mono text-violetglow-400">
+                Sora-3 Cinema • 4K HDR
+              </span>
+            </div>
+            <span id="playerPriceBadge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur border border-emerald-500/40 text-[11px] font-mono font-bold text-emerald-300">
+              FREE TO WATCH
+            </span>
+          </div>
+
+          <!-- Dynamic AI Subtitles / Scene Prompt Overlay -->
+          <div id="playerSubtitleBox" class="absolute bottom-16 left-1/2 -translate-x-1/2 max-w-xl w-[90%] text-center pointer-events-none z-10">
+            <p id="playerSubtitleText" class="inline-block px-4 py-1.5 rounded-xl bg-black/75 backdrop-blur-md text-xs sm:text-sm font-medium text-white border border-white/10 shadow-lg">
+              [AI Director]: Rendering synthetic volumetric neon horizon...
+            </p>
+          </div>
+
+          <!-- PAYWALL / CARD UNLOCK GATE OVERLAY (Shown when locked movie preview expires) -->
+          <div id="paywallOverlay" class="hidden absolute inset-0 bg-void-950/92 backdrop-blur-md z-30 flex items-center justify-center p-4">
+            <div class="max-w-md w-full bg-void-900 border border-crimson-500/50 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
+              <div class="w-14 h-14 rounded-2xl bg-crimson-500/20 text-crimson-500 flex items-center justify-center text-2xl mx-auto border border-crimson-500/40">
+                <i class="fa-solid fa-lock"></i>
+              </div>
+              <div>
+                <span class="text-[11px] font-mono uppercase text-violetglow-400 font-bold">Premium AI Feature Film</span>
+                <h3 id="paywallMovieTitle" class="text-lg sm:text-xl font-extrabold text-white mt-1">Unlock Full AI Movie</h3>
+                <p class="text-xs text-slate-400 mt-1">Free 15s AI preview ended. Unlock this full movie instantly using your Movio Virtual Card or activate a Weekly / Monthly Pass.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button onclick="unlockCurrentMovieWithCard()" class="p-3 rounded-2xl bg-gradient-to-r from-crimson-500 to-crimson-600 hover:from-crimson-400 hover:to-crimson-500 text-white font-bold text-xs flex flex-col items-center gap-1 shadow-lg transition">
+                  <span>Unlock Movie (<span id="paywallSinglePrice">$2.99</span>)</span>
+                  <span class="text-[10px] font-mono opacity-90">Pay via Movio Card</span>
+                </button>
+                <button onclick="openWalletModal()" class="p-3 rounded-2xl bg-violetglow-600 hover:bg-violetglow-500 text-white font-bold text-xs flex flex-col items-center gap-1 shadow-lg transition">
+                  <span>Weekly / Monthly Pass</span>
+                  <span class="text-[10px] font-mono opacity-90">All 10,000 Movies</span>
+                </button>
+              </div>
+
+              <button onclick="openWalletModal()" class="text-xs text-emerald-400 hover:underline font-semibold">
+                <i class="fa-solid fa-mobile-screen-button mr-1"></i> Convert Mobile Banking (bKash / Nagad / Card) to Movio Card
+              </button>
+            </div>
+          </div>
+
+          <!-- Custom YouTube-Style Player Control Bar -->
+          <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent pt-8 pb-2.5 px-3 sm:px-4 z-20 space-y-2">
+            <!-- Timeline Scrubber -->
+            <div class="flex items-center gap-2">
+              <input id="videoTimelineSlider" type="range" min="0" max="100" value="12" oninput="scrubPlayer(this.value)"
+                     class="w-full h-1.5 bg-void-700 rounded-lg accent-crimson-500 cursor-pointer" />
+            </div>
+
+            <!-- Buttons Row -->
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-3">
+                <button onclick="togglePlayPause()" class="text-white hover:text-crimson-500 text-base transition">
+                  <i id="playerPlayIcon" class="fa-solid fa-pause"></i>
+                </button>
+                <button onclick="playNextSuggestedMovie()" title="Next AI Movie" class="text-slate-300 hover:text-white transition">
+                  <i class="fa-solid fa-forward-step"></i>
+                </button>
+                <button onclick="toggleMuteAudio()" class="text-slate-300 hover:text-white transition">
+                  <i id="playerVolumeIcon" class="fa-solid fa-volume-high"></i>
+                </button>
+                <span class="font-mono text-[11px] text-slate-300">
+                  <span id="playerCurrentTime">04:12</span> / <span id="playerTotalTime">1:48:00</span>
+                </span>
+              </div>
+
+              <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Clip / Cut AI Short directly from playing movie -->
+                <button onclick="openClipShortModal()" class="px-2.5 py-1 rounded-lg bg-violetglow-500/25 hover:bg-violetglow-500 text-violetglow-300 hover:text-white border border-violetglow-500/40 text-[11px] font-bold flex items-center gap-1 transition">
+                  <i class="fa-solid fa-scissors"></i>
+                  <span class="hidden sm:inline">Cut AI Short</span>
+                </button>
+                <button onclick="toggleSubtitles()" id="subToggleBtn" class="px-2 py-1 rounded bg-white/15 text-white font-mono text-[10px] font-bold">CC</button>
+                <span class="hidden sm:inline font-mono text-[10px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">4K AI</span>
+                <button onclick="toggleFullscreenPlayer()" class="text-slate-300 hover:text-white">
+                  <i class="fa-solid fa-expand"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Movie Title, Channel Info & Action Bar -->
+        <div class="bg-void-900 border border-void-700/80 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="watchCategoryTag" class="px-2.5 py-0.5 rounded-full bg-violetglow-500/15 text-violetglow-400 border border-violetglow-500/30 text-[11px] font-bold">Sci-Fi & Cyberpunk</span>
+                <span id="watchViewsTag" class="text-xs text-slate-400 font-mono">1.4M AI Cinema Views • Premiered 2 days ago</span>
+              </div>
+              <h1 id="watchMovieTitle" class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+                NEURAL ECLIPSE: 2099 (Full AI Feature Film)
+              </h1>
+            </div>
+
+            <!-- Edit Video / Thumbnail Button (Visible if user owns video or quick demo edit) -->
+            <button onclick="openEditVideoModal()" class="px-3.5 py-2 rounded-xl bg-void-850 hover:bg-void-800 border border-void-700 text-xs font-bold text-amber-400 flex items-center gap-1.5 shrink-0 transition">
+              <i class="fa-solid fa-pen-to-square"></i> Edit Video & Thumbnail
+            </button>
+          </div>
+
+          <!-- Channel Row + Like, Share, Clip Short, Unlock -->
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-void-800">
+            <div class="flex items-center gap-3">
+              <div id="watchChannelAvatar" class="w-11 h-11 rounded-full bg-gradient-to-br from-crimson-500 to-violetglow-500 flex items-center justify-center font-extrabold text-white text-sm shrink-0">
+                M5
+              </div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <h3 id="watchChannelName" class="font-bold text-sm text-white">Movio 5000 Studios</h3>
+                  <i class="fa-solid fa-circle-check text-violetglow-400 text-xs" title="Verified AI Cinema Channel"></i>
+                </div>
+                <p id="watchChannelStats" class="text-xs text-slate-400 font-mono">5,000 AI Movies • 2.8M Subscribers</p>
+              </div>
+              <button onclick="toggleSubscribeChannel()" id="subscribeBtn" class="ml-2 px-4 py-2 rounded-full bg-white hover:bg-slate-200 text-void-950 font-extrabold text-xs transition">
+                Subscribe
+              </button>
+            </div>
+
+            <!-- Action Pills -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="toggleLikeMovie()" id="likeMovieBtn" class="px-3.5 py-2 rounded-full bg-void-850 hover:bg-void-800 border border-void-700 text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-thumbs-up text-crimson-500"></i>
+                <span id="watchLikesCount">84.2K</span>
+              </button>
+
+              <button onclick="openClipShortModal()" class="px-3.5 py-2 rounded-full bg-violetglow-500/20 hover:bg-violetglow-500/30 border border-violetglow-500/40 text-violetglow-300 text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-scissors"></i> Clip / Cut Short
+              </button>
+
+              <button onclick="shareCurrentMovie()" class="px-3.5 py-2 rounded-full bg-void-850 hover:bg-void-800 border border-void-700 text-xs font-bold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-share"></i> Share
+              </button>
+            </div>
+          </div>
+
+          <!-- AI Prompt & Generation Transparency Box -->
+          <div class="bg-void-950 border border-void-800 rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-mono">
+              <span class="text-emerald-400 font-bold"><i class="fa-solid fa-shield-halved mr-1"></i> 100% SYNTHETIC AI CINEMA — NO REAL FOOTAGE</span>
+              <span id="watchDurationMeta" class="text-slate-400">Runtime: 1h 48m</span>
+            </div>
+            <p id="watchMovieDesc" class="text-xs text-slate-300 leading-relaxed">
+              Directed entirely via generative neural diffusion & spatial audio synthesis. Set in orbital Neo-Kyoto, an AI archivist uncovers memories synthesized from extinct stars.
+            </p>
+          </div>
+        </div>
+
+        <!-- Comments Section -->
+        <div class="bg-void-900 border border-void-700/80 rounded-2xl p-4 sm:p-5 space-y-4">
+          <h3 class="text-sm font-extrabold flex items-center gap-2">
+            <i class="fa-regular fa-comments text-violetglow-400"></i>
+            <span id="commentsHeaderCount">Audience Reviews (4)</span>
+          </h3>
+          <div class="flex gap-2">
+            <input id="newCommentInput" type="text" placeholder="Add a comment about this AI film..."
+                   class="flex-1 px-3.5 py-2.5 rounded-xl bg-void-950 border border-void-700 text-xs text-white focus:outline-none focus:border-violetglow-500" />
+            <button onclick="postMovieComment()" class="px-4 py-2.5 rounded-xl bg-crimson-500 hover:bg-crimson-600 text-white font-bold text-xs transition">
+              Comment
+            </button>
+          </div>
+          <div id="commentsListContainer" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: 10,000 MOVIES & 500 CHANNELS CATALOG GRID ==================== -->
+    <section id="view-browse" class="page-section hidden max-w-[1650px] mx-auto p-4 sm:p-6 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-void-900 border border-void-700 rounded-3xl p-5 sm:p-6">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 text-xs font-mono text-crimson-500 font-bold">
+            <i class="fa-solid fa-database"></i> VERIFIED AI CINEMA REPOSITORY
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">10,000 AI Movies • 500 AI Channels</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Featuring <strong class="text-white">Movio 5000 Studios</strong> (5,000 full AI movies) + 499 independent AI filmmaker channels.</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="filterCatalogByMode('all')" class="px-3.5 py-2 rounded-xl bg-void-850 hover:bg-void-800 border border-void-700 text-xs font-bold text-white">All 10,000</button>
+          <button onclick="filterCatalogByMode('5000channel')" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-xs font-bold">
+            <i class="fa-solid fa-crown mr-1"></i> Movio 5000 Channel (5,000)
+          </button>
+          <button onclick="filterCatalogByMode('free')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold">Free Movies</button>
+          <button onclick="filterCatalogByMode('premium')" class="px-3.5 py-2 rounded-xl bg-crimson-500/15 hover:bg-crimson-500/25 border border-crimson-500/40 text-crimson-400 text-xs font-bold">Card / Pass Unlock</button>
+        </div>
+      </div>
+
+      <!-- 500 Channels Horizontal Strip -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono uppercase text-slate-400 font-bold">Featured Channels (500 Active AI Studios)</span>
+          <span id="catalogShowingCount" class="text-xs font-mono text-violetglow-400">Showing 24 of 10,000 AI Movies</span>
+        </div>
+        <div id="channelsStripContainer" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2"></div>
+      </div>
+
+      <!-- Movies Grid -->
+      <div id="catalogMoviesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+
+      <div class="flex justify-center pt-4">
+        <button onclick="loadMoreCatalogGrid()" class="px-6 py-3 rounded-2xl bg-void-900 hover:bg-void-800 border border-void-700 text-xs font-extrabold text-white transition">
+          Load More AI Movies from 10,000 Vault
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: AI SHORTS & CLIPPED CUTS FEED ==================== -->
+    <section id="view-shorts" class="page-section hidden max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-void-800 pb-4">
+        <div>
+          <h2 class="text-2xl font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-bolt text-violetglow-400"></i>
+            <span>Movio AI Shorts & Movie Clip Cuts</span>
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Vertical 9:16 cuts clipped directly from full AI movies by creators & viewers.</p>
+        </div>
+        <button onclick="openClipShortModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-crimson-500 to-violetglow-600 text-white font-bold text-xs flex items-center gap-2 shadow-lg">
+          <i class="fa-solid fa-scissors"></i> Cut Short From Movie
+        </button>
+      </div>
+
+      <div id="aiShortsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: USER ACCOUNT & CHANNEL PROFILE STUDIO ==================== -->
+    <section id="view-channel" class="page-section hidden max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+      <!-- Channel Banner & Profile Header -->
+      <div class="bg-void-900 border border-void-700 rounded-3xl overflow-hidden shadow-xl">
+        <div class="h-32 sm:h-44 bg-gradient-to-r from-crimson-600/40 via-void-850 to-violetglow-600/40 relative p-4 flex justify-end items-start">
+          <span class="px-3 py-1 rounded-full bg-black/50 backdrop-blur text-[11px] font-mono text-slate-200 border border-white/10">
+            100% AI Creator Channel
+          </span>
+        </div>
+
+        <div class="px-5 sm:px-8 pb-6 -mt-10 relative flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+            <div id="profileBigAvatar" class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-crimson-500 to-violetglow-600 border-4 border-void-900 flex items-center justify-center text-2xl sm:text-3xl font-extrabold text-white shadow-xl">
+              AI
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <h2 id="profileChannelName" class="text-xl sm:text-2xl font-extrabold text-white">Guest AI Director</h2>
+                <span class="px-2 py-0.5 rounded bg-violetglow-500/20 text-violetglow-300 font-mono text-[10px] font-bold">CREATOR</span>
+              </div>
+              <p id="profileChannelHandle" class="text-xs font-mono text-slate-400">@guest_director • 0 AI Movies • 0 Subscribers</p>
+              <p id="profileChannelBio" class="text-xs text-slate-300 max-w-xl">Creating synthetic cinema worlds & vertical AI cuts on Movio.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openSignUpProfileModal()" class="px-4 py-2.5 rounded-xl bg-void-850 hover:bg-void-800 border border-void-700 text-xs font-bold text-white flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-user-pen text-violetglow-400"></i> Update Profile
+            </button>
+            <button onclick="openUploadModal()" class="px-4 py-2.5 rounded-xl bg-crimson-500 hover:bg-crimson-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg transition">
+              <i class="fa-solid fa-plus"></i> Upload AI Movie
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Creator's Uploaded AI Movies & Shorts -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-extrabold">Your Uploaded AI Movies & Clipped Shorts</h3>
+          <span class="text-xs text-slate-400">Click "Edit Video / Thumbnail" on any upload to customize</span>
+        </div>
+        <div id="myChannelVideosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL 1: MOVIO CARD, MOBILE BANKING CONVERTER & SUBSCRIPTIONS ==================== -->
+  <div id="walletModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-void-900 border border-void-700 rounded-3xl max-w-2xl w-full p-6 space-y-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-void-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-crimson-500/20 text-crimson-500 flex items-center justify-center">
+            <i class="fa-solid fa-credit-card"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-white">Movio Virtual Card & Mobile Banking</h3>
+            <p class="text-[11px] text-slate-400">Convert Mobile Banking (bKash, Nagad, Rocket, Cards) into Movio Cinema Card</p>
+          </div>
+        </div>
+        <button onclick="closeModal('walletModal')" class="p-2 rounded-xl bg-void-850 hover:bg-void-800 text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Virtual Card Visual + Mobile Banking Money Converter -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Virtual Card Preview -->
+        <div class="rounded-2xl bg-gradient-to-br from-crimson-600 via-void-850 to-violetglow-600 p-5 border border-white/15 flex flex-col justify-between space-y-6 shadow-xl">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold tracking-wider text-sm">MOVIO CINEMA CARD</span>
+            <i class="fa-solid fa-wifi rotate-90 text-white/70"></i>
+          </div>
+          <div>
+            <p class="text-[10px] font-mono uppercase text-white/75">Available Card Balance</p>
+            <p id="modalCardBalance" class="text-3xl font-extrabold font-mono text-white mt-0.5">$25.00</p>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-mono text-white/80">
+            <span>•••• •••• •••• 8842</span>
+            <span id="modalActivePlanText" class="px-2 py-0.5 rounded bg-black/40 text-emerald-300">FREE TIER</span>
+          </div>
+        </div>
+
+        <!-- Mobile Banking -> Card Money Converter -->
+        <div class="bg-void-950 border border-void-800 rounded-2xl p-4 space-y-3">
+          <span class="text-xs font-mono uppercase text-emerald-400 font-bold block">
+            <i class="fa-solid fa-arrows-rotate mr-1"></i> Convert Money to Card
+          </span>
+
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Payment Method</label>
+            <select id="bankingMethodSelect" class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 text-xs text-white focus:outline-none">
+              <option value="bKash Mobile Banking">bKash Mobile Banking (BDT → USD Card)</option>
+              <option value="Nagad Mobile Wallet">Nagad Mobile Wallet (BDT → USD Card)</option>
+              <option value="Rocket DBBL">Rocket Mobile Banking (BDT → USD Card)</option>
+              <option value="Visa / Mastercard">Visa / Mastercard Direct</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Amount (BDT ৳)</label>
+              <input id="convertBdtInput" type="number" value="1200" min="120" step="120" oninput="updateConversionPreview()"
+                     class="w-full px-3 py-2 rounded-xl bg-void-900 border border-void-700 text-xs font-mono text-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-400 block mb-1">Card Credit ($)</label>
+              <div id="convertedUsdPreview" class="px-3 py-2 rounded-xl bg-void-900 border border-emerald-500/30 text-xs font-mono font-bold text-emerald-400">
+                +$10.00
+              </div>
+            </div>
+          </div>
+
+          <button onclick="convertMobileBankingToCard()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-void-950 font-extrabold text-xs transition">
+            Convert & Top Up Movio Card
+          </button>
+        </div>
+      </div>
+
+      <!-- Weekly & Monthly Subscription Plans -->
+      <div class="space-y-2.5">
+        <h4 class="text-xs font-mono uppercase text-violetglow-400 font-bold">Unlock All 10,000 AI Movies — Subscription Passes</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-4 rounded-2xl bg-void-950 border border-void-800 hover:border-violetglow-500/50 flex items-center justify-between gap-3 transition">
+            <div>
+              <span class="text-xs font-bold text-white block">Weekly AI Pass</span>
+              <span class="text-lg font-extrabold font-mono text-violetglow-400">$4.99 <span class="text-[11px] text-slate-400 font-normal">/ 7 days</span></span>
+              <p class="text-[11px] text-slate-400 mt-0.5">Full 4K access to all 10,000 movies</p>
+            </div>
+            <button onclick="buySubscriptionPlan('Weekly Pass', 4.99)" class="px-3.5 py-2.5 rounded-xl bg-violetglow-600 hover:bg-violetglow-500 text-white font-bold text-xs shrink-0 transition">
+              Activate
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-void-950 border border-crimson-500/40 flex items-center justify-between gap-3 transition">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-white">Monthly Cinema Pass</span>
+                <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-crimson-500 text-white font-bold">BEST</span>
+              </div>
+              <span class="text-lg font-extrabold font-mono text-crimson-500">$14.99 <span class="text-[11px] text-slate-400 font-normal">/ 30 days</span></span>
+              <p class="text-[11px] text-slate-400 mt-0.5">All 10,000 movies + Unlimited Shorts</p>
+            </div>
+            <button onclick="buySubscriptionPlan('Monthly Pass', 14.99)" class="px-3.5 py-2.5 rounded-xl bg-crimson-500 hover:bg-crimson-600 text-white font-bold text-xs shrink-0 transition">
+              Activate
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ACCOUNT SIGN UP & CHANNEL PROFILE UPDATE ==================== -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-void-900 border border-void-700 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-void-800 pb-3">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-user-astronaut text-crimson-500"></i>
+          <span>AI Channel Account & Profile</span>
+        </h3>
+        <button onclick="closeModal('accountModal')" class="p-1.5 rounded-xl bg-void-850 text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">Channel Name</label>
+          <input id="accChannelNameInput" type="text" placeholder="e.g. Nova Synth Cinema"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-void-700 text-xs text-white focus:outline-none focus:border-crimson-500" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">Channel Handle</label>
+          <input id="accHandleInput" type="text" placeholder="@novasynth"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-void-700 text-xs font-mono text-white focus:outline-none focus:border-crimson-500" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">Channel Bio</label>
+          <textarea id="accBioInput" rows="2" placeholder="Describe your AI filmmaking style..."
+                    class="w-full px-3.5 py-2 rounded-xl bg-void-950 border border-void-700 text-xs text-white focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">Avatar Theme Color</label>
+          <select id="accColorSelect" class="w-full px-3 py-2.5 rounded-xl bg-void-950 border border-void-700 text-xs text-white">
+            <option value="from-crimson-500 to-violetglow-600">Crimson & Violet Glow</option>
+            <option value="from-emerald-500 to-cyan-600">Cyber Emerald & Cyan</option>
+            <option value="from-amber-500 to-rose-600">Solar Amber & Rose</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="saveChannelAccount()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-crimson-500 to-violetglow-600 text-white font-extrabold text-xs shadow-lg transition">
+        Save Account & Launch Channel
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: UPLOAD AI MOVIE (NO REAL FOOTAGE) ==================== -->
+  <div id="uploadModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-void-900 border border-void-700 rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-void-800 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-white">Upload 100% AI-Generated Movie</h3>
+          <p class="text-[11px] text-rose-400 font-mono">Strict Policy: Zero real camera footage. AI synthesis only.</p>
+        </div>
+        <button onclick="closeModal('uploadModal')" class="p-1.5 rounded-xl bg-void-850 text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">AI Movie Title</label>
+          <input id="upMovieTitle" type="text" placeholder="e.g. AETHERIA: The Silicon Odyssey"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-void-700 text-xs text-white focus:outline-none focus:border-violetglow-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-300 block mb-1">Genre / Category</label>
+            <select id="upMovieCategory" class="w-full px-3 py-2.5 rounded-xl bg-void-950 border border-void-700 text-xs text-white">
+              <option value="Sci-Fi & Cyberpunk">Sci-Fi & Cyberpunk</option>
+              <option value="AI Fantasy">AI Fantasy</option>
+              <option value="Noir Thrillers">Noir Thrillers</option>
+              <option value="AI Anime">AI Anime</option>
+              <option value="Cosmic Horror">Cosmic Horror</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-300 block mb-1">AI Model Used</label>
+            <select id="upMovieModel" class="w-full px-3 py-2.5 rounded-xl bg-void-950 border border-void-700 text-xs text-white">
+              <option value="Sora-3 Cinema">Sora-3 Cinema</option>
+              <option value="Veo-3 Ultra">Veo-3 Ultra</option>
+              <option value="Runway Gen-4">Runway Gen-4</option>
+              <option value="Kling 2.0 Director">Kling 2.0 Director</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-300 block mb-1">Watch Access</label>
+            <select id="upMovieAccess" class="w-full px-3 py-2.5 rounded-xl bg-void-950 border border-void-700 text-xs text-white">
+              <option value="free">Free to Watch</option>
+              <option value="locked">Premium Card Unlock ($2.99)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-300 block mb-1">AI Thumbnail Palette</label>
+            <select id="upMoviePalette" class="w-full px-3 py-2.5 rounded-xl bg-void-950 border border-void-700 text-xs text-white">
+              <option value="0">Neon Crimson & Violet</option>
+              <option value="1">Cyber Teal & Obsidian</option>
+              <option value="2">Solar Gold & Nebula</option>
+              <option value="3">Emerald Matrix Pulse</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">AI Prompt & Story Synopsis</label>
+          <textarea id="upMovieDesc" rows="2" placeholder="Describe your AI prompt & cinematic storyline..."
+                    class="w-full px-3.5 py-2 rounded-xl bg-void-950 border border-void-700 text-xs text-white focus:outline-none"></textarea>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-slate-300 bg-void-950 p-3 rounded-xl border border-void-800 cursor-pointer">
+          <input id="upAiCertCheckbox" type="checkbox" checked class="accent-crimson-500" />
+          <span>I certify this movie is 100% AI-generated with zero real-world camera footage.</span>
+        </label>
+      </div>
+
+      <button onclick="publishUploadedAiMovie()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-crimson-500 to-violetglow-600 text-white font-extrabold text-xs shadow-lg transition">
+        Publish AI Movie to Movio
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: EDIT VIDEO & CUSTOM AI THUMBNAIL STUDIO ==================== -->
+  <div id="editVideoModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-void-900 border border-void-700 rounded-3xl max-w-xl w-full p-6 space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between border-b border-void-800 pb-3">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
+          <span>Edit AI Video & Thumbnail</span>
+        </h3>
+        <button onclick="closeModal('editVideoModal')" class="p-1.5 rounded-xl bg-void-850 text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Live AI Thumbnail Canvas Preview -->
+      <div class="space-y-1.5">
+        <span class="text-[11px] font-mono text-slate-400 uppercase">Live Custom AI Thumbnail Preview</span>
+        <canvas id="thumbEditorCanvas" width="480" height="270" class="w-full aspect-video rounded-2xl border border-void-700 bg-black"></canvas>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">Video Title</label>
+          <input id="editVidTitleInput" type="text" oninput="renderThumbnailPreviewCanvas()"
+                 class="w-full px-3 py-2 rounded-xl bg-void-950 border border-void-700 text-xs text-white" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">Thumbnail Badge Text</label>
+          <input id="editThumbBadgeInput" type="text" value="4K AI PREMIERE" oninput="renderThumbnailPreviewCanvas()"
+                 class="w-full px-3 py-2 rounded-xl bg-void-950 border border-void-700 text-xs font-mono text-white" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">Thumbnail Art Theme</label>
+          <select id="editThumbPaletteSelect" onchange="renderThumbnailPreviewCanvas()" class="w-full px-3 py-2 rounded-xl bg-void-950 border border-void-700 text-xs text-white">
+            <option value="0">Crimson Cyber Eclipse</option>
+            <option value="1">Violet Quantum Nebula</option>
+            <option value="2">Emerald Orbital Horizon</option>
+            <option value="3">Golden Solaris Noir</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">Access Pricing</label>
+          <select id="editVidLockedSelect" class="w-full px-3 py-2 rounded-xl bg-void-950 border border-void-700 text-xs text-white">
+            <option value="false">Free to Watch</option>
+            <option value="true">Locked (Card / Pass)</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="saveEditedVideoAndThumbnail()" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-void-950 font-extrabold text-xs transition">
+        Save Video & Update Thumbnail
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: CLIP / CUT AI SHORT FROM MOVIE ==================== -->
+  <div id="clipShortModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-void-900 border border-void-700 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-void-800 pb-3">
+        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-scissors text-violetglow-400"></i>
+          <span>Cut Vertical AI Short (9:16)</span>
+        </h3>
+        <button onclick="closeModal('clipShortModal')" class="p-1.5 rounded-xl bg-void-850 text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-400">
+        Clipping scene from: <strong id="clipSourceMovieName" class="text-white">NEURAL ECLIPSE: 2099</strong>
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-300 block mb-1">AI Short Hook Title</label>
+          <input id="clipShortTitleInput" type="text" value="Insane Orbital Reactor Scene #AI #Shorts"
+                 class="w-full px-3.5 py-2.5 rounded-xl bg-void-950 border border-void-700 text-xs text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-300 block mb-1">Start Timestamp</label>
+            <input id="clipStartInput" type="text" value="00:14:20" class="w-full px-3 py-2 rounded-xl bg-void-950 border border-void-700 text-xs font-mono text-white" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-300 block mb-1">End Timestamp (Max 60s)</label>
+            <input id="clipEndInput" type="text" value="00:15:05" class="w-full px-3 py-2 rounded-xl bg-void-950 border border-void-700 text-xs font-mono text-white" />
+          </div>
+        </div>
+      </div>
+
+      <button onclick="publishClippedAiShort()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-violetglow-600 to-crimson-500 text-white font-extrabold text-xs shadow-lg transition">
+        Publish AI Short Cut to Channel & Shorts Feed
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toastStack" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // ==================== MOVIO CORE DATA & DETERMINISTIC 10,000-MOVIE / 500-CHANNEL ENGINE ====================
+    const CATEGORIES = [
+      'All AI Cinema',
+      'Sci-Fi & Cyberpunk',
+      'AI Fantasy',
+      'Noir Thrillers',
+      'AI Anime',
+      'Cosmic Horror',
+      'AI Shorts & Cuts',
+      'Movio 5000 Studios',
+      'Free to Watch',
+      'Premium Card Unlock'
+    ];
+
+    const AI_MODELS = ['Sora-3 Cinema', 'Veo-3 Ultra', 'Runway Gen-4', 'Kling 2.0 Director', 'Luma Dream 3'];
+
+    const TITLE_PREFIXES = [
+      'NEURAL ECLIPSE', 'CHRONOS PROTOCOL', 'SYNTHETIC DAWN', 'ORBITAL GHOST', 'AETHERIUM',
+      'SILICON SOVEREIGN', 'CYBER KYOTO', 'QUANTUM ABYSS', 'VOID WALKER', 'SOLARIS DRIFT',
+      'NEON REQUIEM', 'ASTRAL ENGINE', 'HYPERION FALL', 'ZERO GRAVITY NOIR', 'ECHOES OF TITAN'
+    ];
+
+    const TITLE_SUFFIXES = [
+      '2099', 'The Singularity', 'Directors Cut', 'Genesis', 'Beyond the Rift',
+      'Part II', 'Awakening', 'Infinite Horizon', 'Protocol X', 'Last Transmission'
+    ];
+
+    const PALETTES = [
+      ['#e11d48', '#1e1b4b', '#8b5cf6'],
+      ['#06b6d4', '#090d16', '#3b82f6'],
+      ['#f59e0b', '#1c1917', '#e11d48'],
+      ['#10b981', '#064e3b', '#0f172a']
+    ];
+
+    // Generate 500 Distinct AI Filmmaker Channels (Channel #0 is the flagship "Movio 5000 Studios" with 5,000 movies)
+    const CHANNELS_500 = Array.from({ length: 500 }, (_, i) => {
+      if (i === 0) {
+        return {
+          id: 'ch-0',
+          name: 'Movio 5000 Studios',
+          handle: '@movio5000',
+          movieCount: 5000,
+          subs: '2.8M',
+          verified: true
+        };
+      }
+      const studioPrefixes = ['Nova', 'Aether', 'Cyber', 'Kino', 'Lumina', 'Vortex', 'Hyper', 'Dream', 'Pulse', 'Omega'];
+      const studioNouns = ['AI Films', 'Synth Cinema', 'Diffusion Lab', 'Neural Pictures', 'Visions', 'Studios', 'Cinema'];
+      const name = `${studioPrefixes[i % studioPrefixes.length]} ${studioNouns[(i * 3) % studioNouns.length]} #${i}`;
+      return {
+        id: `ch-${i}`,
+        name,
+        handle: `@aistudio_${i}`,
+        movieCount: 10, // 499 channels * 10 = 4,990 + 5,000 flagship + 10 featured = 10,000 total movies!
+        subs: `${((i * 17) % 890 + 12)}K`,
+        verified: i < 60
+      };
+    });
+
+    // Deterministic generator for all 10,000 AI Movies (zero heavy memory footprint, instant query)
+    function getMovieByIndex(index) {
+      const safeIdx = ((index % 10000) + 10000) % 10000;
+      // First 5,000 movies belong to "Movio 5000 Studios" (ch-0); remaining 5,000 spread across channels 1..499
+      const channel = safeIdx < 5000
+        ? CHANNELS_500[0]
+        : CHANNELS_500[1 + ((safeIdx - 5000) % 499)];
+
+      const genrePool = ['Sci-Fi & Cyberpunk', 'AI Fantasy', 'Noir Thrillers', 'AI Anime', 'Cosmic Horror'];
+      const category = genrePool[safeIdx % genrePool.length];
+      const prefix = TITLE_PREFIXES[safeIdx % TITLE_PREFIXES.length];
+      const suffix = TITLE_SUFFIXES[(safeIdx * 7) % TITLE_SUFFIXES.length];
+      const title = `${prefix}: ${suffix} #${safeIdx + 1}`;
+      const model = AI_MODELS[safeIdx % AI_MODELS.length];
+      const isLocked = safeIdx % 3 === 1; // ~33% require Card Unlock or Weekly/Monthly Subscription
+      const price = ((safeIdx % 3) + 1.99).toFixed(2);
+      const paletteIdx = safeIdx % PALETTES.length;
+      const mins = 78 + (safeIdx % 65);
+      const viewsNum = ((safeIdx * 37) % 940 + 45);
+
+      return {
+        id: `mov-${safeIdx}`,
+        index: safeIdx,
+        title,
+        category,
+        channelId: channel.id,
+        channelName: channel.name,
+        channelSubs: channel.subs,
+        channelMovieCount: channel.movieCount,
+        model,
+        isLocked,
+        price: Number(price),
+        paletteIdx,
+        thumbBadge: isLocked ? `CARD $${price}` : 'FREE 4K AI',
+        duration: `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m`,
+        views: `${viewsNum}K views`,
+        likes: `${((safeIdx % 95) + 4).toFixed(1)}K`,
+        desc: `100% AI-synthesized feature film rendered with ${model}. Generated exclusively from neural prompts with zero real footage.`
+      };
+    }
+
+    // ==================== APPLICATION STATE ====================
+    const state = {
+      activePage: 'watch',
+      selectedCategory: 'All AI Cinema',
+      globalSearch: '',
+      catalogFilterMode: 'all',
+      leftLimit: 18,
+      gridLimit: 24,
+      currentMovie: getMovieByIndex(0),
+      unlockedMovieIds: new Set(['mov-0']),
+      subscribedChannels: new Set(['ch-0']),
+      likedMovies: new Set(),
+
+      // Movio Card Wallet & Subscriptions
+      cardBalance: 25.00,
+      activePlan: null, // 'Weekly Pass' | 'Monthly Pass' | null
+
+      // User Account & Channel Profile
+      userAccount: {
+        signedUp: false,
+        name: 'Guest AI Director',
+        handle: '@guest_director',
+        bio: 'Creating 100% synthetic AI movies & vertical cuts on Movio.',
+        avatarGradient: 'from-crimson-500 to-violetglow-600'
+      },
+
+      // User Uploaded AI Movies & Clipped Shorts
+      customMovies: [],
+      aiShorts: [
+        { id: 'sh-1', title: 'Orbital Reactor Meltdown in 4K #AI', sourceMovie: 'NEURAL ECLIPSE: 2099 #1', views: '412K', paletteIdx: 0, author: 'Movio 5000 Studios' },
+        { id: 'sh-2', title: 'Cyber Samurai Rain Duel (Sora-3)', sourceMovie: 'CYBER KYOTO: Genesis #4', views: '289K', paletteIdx: 1, author: 'Nova AI Films #1' },
+        { id: 'sh-3', title: 'Inside a Dyson Sphere #AICinema', sourceMovie: 'SOLARIS DRIFT: Awakening #10', views: '630K', paletteIdx: 2, author: 'Aether Synth Cinema #2' },
+        { id: 'sh-4', title: 'Neon Chase Through Sub-Sector 9', sourceMovie: 'NEON REQUIEM: Protocol X #11', views: '195K', paletteIdx: 3, author: 'Movio 5000 Studios' }
+      ],
+
+      comments: [
+        { author: '@cyber_cinephile', text: 'The lighting transitions generated by Sora-3 in act two look indistinguishable from an IMAX sci-fi blockbuster!' },
+        { author: '@ai_director_bd', text: 'Just topped up my Movio Card via bKash and unlocked the Weekly Pass. Watching the Movio 5000 Studios catalog nonstop.' },
+        { author: '@synth_wave99', text: 'Clipped a 30-second AI Short from the orbital jump scene—this platform is pure magic.' }
+      ],
+
+      // Player Simulation State
+      isPlaying: true,
+      isMuted: false,
+      showSubtitles: true,
+      progressPercent: 12,
+      previewElapsedSec: 0,
+      editingMovieId: null
+    };
+
+    // ==================== INITIALIZATION ====================
+    window.onload = function () {
+      renderCategorySliders();
+      renderLeftSuggestions();
+      renderChannelsStrip();
+      renderCatalogGrid();
+      renderShortsGrid();
+      renderMyChannelVideos();
+      renderComments();
+      loadMovieIntoPlayer(state.currentMovie, false);
+      startCinemaCanvasEngine();
+      startPlayerClock();
+    };
+
+    function showToast(msg, tone = 'crimson') {
+      const stack = document.getElementById('toastStack');
+      const el = document.createElement('div');
+      const border = tone === 'emerald' ? 'border-emerald-500/60 text-emerald-300' : 'border-crimson-500/60 text-white';
+      el.className = `toast-anim pointer-events-auto bg-void-900/95 backdrop-blur border ${border} px-4 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2`;
+      el.innerHTML = `<i class="fa-solid fa-sparkles text-crimson-500"></i><span>${msg}</span>`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.2s';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchPage(pageId) {
+      state.activePage = pageId;
+      document.querySelectorAll('.page-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(`view-${pageId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.page-tab').forEach(btn => {
+        const active = btn.getAttribute('data-page') === pageId;
+        btn.className = active
+          ? 'page-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-crimson-500 text-white transition shrink-0'
+          : 'page-tab px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition shrink-0';
+      });
+
+      if (pageId === 'channel') renderMyChannelVideos();
+      if (pageId === 'shorts') renderShortsGrid();
+      if (pageId === 'browse') renderCatalogGrid();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // ==================== CATEGORY SLIDER & SEARCH ====================
+    function renderCategorySliders() {
+      const globalSlider = document.getElementById('globalCategorySlider');
+      const leftSlider = document.getElementById('leftMiniCategorySlider');
+
+      const buildPills = (compact) => CATEGORIES.map(cat => {
+        const active = state.selectedCategory === cat;
+        const pad = compact ? 'px-2.5 py-1 text-[10px]' : 'px-3.5 py-1.5 text-xs';
+        return `
+          <button onclick="selectCategory('${cat}')"
+                  class="${pad} rounded-full font-bold shrink-0 transition border ${active
+                    ? 'bg-crimson-500 text-white border-crimson-500 shadow-md shadow-crimson-500/20'
+                    : 'bg-void-850 hover:bg-void-800 text-slate-300 border-void-700'}">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+
+      globalSlider.innerHTML = buildPills(false);
+      leftSlider.innerHTML = buildPills(true);
+    }
+
+    function scrollCategorySlider(px) {
+      document.getElementById('globalCategorySlider').scrollBy({ left: px, behavior: 'smooth' });
+    }
+
+    function scrollLeftMiniSlider(px) {
+      document.getElementById('leftMiniCategorySlider').scrollBy({ left: px, behavior: 'smooth' });
+    }
+
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      if (cat === 'AI Shorts & Cuts') {
+        switchPage('shorts');
+      }
+      renderCategorySliders();
+      renderLeftSuggestions();
+      renderCatalogGrid();
+    }
+
+    function handleGlobalSearch(val) {
+      state.globalSearch = val.trim();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.globalSearch);
+      renderLeftSuggestions();
+      renderCatalogGrid();
+    }
+
+    function clearGlobalSearch() {
+      state.globalSearch = '';
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderLeftSuggestions();
+      renderCatalogGrid();
+    }
+
+    function filterLeftSuggestions() {
+      renderLeftSuggestions();
+    }
+
+    function toggleFlagshipChannelFilter() {
+      if (state.selectedCategory === 'Movio 5000 Studios') {
+        selectCategory('All AI Cinema');
+        showToast('Showing all 10,000 AI Movies');
+      } else {
+        selectCategory('Movio 5000 Studios');
+        showToast('Filtered to Movio 5000 Studios (5,000 AI Movies)');
+      }
+    }
+
+    // Query helper across custom user uploads + 10,000 procedural AI movies
+    function queryMovies(limit, extraText = '') {
+      const results = [];
+      const q = (state.globalSearch || extraText || '').toLowerCase();
+
+      // Include user's custom uploaded AI movies first
+      for (const m of state.customMovies) {
+        if (matchesFilter(m, q)) results.push(m);
+      }
+
+      // Scan deterministic 10,000 movie pool
+      for (let i = 0; i < 10000 && results.length < limit; i++) {
+        const m = getMovieByIndex(i);
+        if (matchesFilter(m, q)) results.push(m);
+      }
+      return results;
+    }
+
+    function matchesFilter(m, q) {
+      const cat = state.selectedCategory;
+      if (cat === 'Movio 5000 Studios' && m.channelName !== 'Movio 5000 Studios') return false;
+      if (cat === 'Free to Watch' && m.isLocked) return false;
+      if (cat === 'Premium Card Unlock' && !m.isLocked) return false;
+      if (['Sci-Fi & Cyberpunk', 'AI Fantasy', 'Noir Thrillers', 'AI Anime', 'Cosmic Horror'].includes(cat) && m.category !== cat) return false;
+
+      if (state.catalogFilterMode === '5000channel' && m.channelName !== 'Movio 5000 Studios') return false;
+      if (state.catalogFilterMode === 'free' && m.isLocked) return false;
+      if (state.catalogFilterMode === 'premium' && !m.isLocked) return false;
+
+      if (q) {
+        const hay = `${m.title} ${m.channelName} ${m.category} ${m.model}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    // Procedural AI Thumbnail DataURL Generator (100% Synthetic Art, Instant Crisp Rendering)
+    const thumbCache = {};
+    function getAiThumbnailUrl(movie) {
+      const key = `${movie.id}-${movie.paletteIdx}-${movie.title}-${movie.thumbBadge}`;
+      if (thumbCache[key]) return thumbCache[key];
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 320;
+      canvas.height = 180;
+      const ctx = canvas.getContext('2d');
+      const pal = PALETTES[movie.paletteIdx % PALETTES.length];
+
+      const grad = ctx.createLinearGradient(0, 0, 320, 180);
+      grad.addColorStop(0, pal[0]);
+      grad.addColorStop(0.55, pal[1]);
+      grad.addColorStop(1, pal[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 320, 180);
+
+      // Generative geometric AI horizon rings
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(240, 75, 52 + (movie.index % 25), 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(10,10,13,0.45)';
+      ctx.fillRect(0, 118, 320, 62);
+
+      // Badge
+      ctx.fillStyle = movie.isLocked ? '#e11d48' : '#10b981';
+      ctx.fillRect(10, 10, 88, 20);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText(movie.thumbBadge || (movie.isLocked ? 'CARD UNLOCK' : 'FREE AI'), 16, 23);
+
+      // Title
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(movie.title.slice(0, 30), 12, 142);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '10px monospace';
+      ctx.fillText(`${movie.model} • ${movie.duration}`, 12, 162);
+
+      const url = canvas.toDataURL('image/jpeg', 0.82);
+      thumbCache[key] = url;
+      return url;
+    }
+
+    // ==================== LEFT SUGGESTIONS SIDEBAR RENDERING ====================
+    function renderLeftSuggestions() {
+      const leftQuery = document.getElementById('leftPanelSearchInput')?.value || '';
+      const movies = queryMovies(state.leftLimit, leftQuery);
+      const list = document.getElementById('leftSuggestionsList');
+
+      list.innerHTML = movies.map(m => {
+        const isCurrent = state.currentMovie.id === m.id;
+        const unlocked = !m.isLocked || state.unlockedMovieIds.has(m.id) || Boolean(state.activePlan);
+        return `
+          <div onclick="selectMovieById('${m.id}')"
+               class="flex gap-2.5 p-2 rounded-xl cursor-pointer transition border ${isCurrent
+                 ? 'bg-void-850 border-crimson-500/60'
+                 : 'bg-void-950/60 hover:bg-void-850 border-transparent hover:border-void-700'}">
+            <div class="relative w-32 h-20 rounded-lg overflow-hidden shrink-0 bg-void-800">
+              <img src="${getAiThumbnailUrl(m)}" class="w-full h-full object-cover" alt="${escapeHtml(m.title)}" />
+              <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-mono text-white">${m.duration}</span>
+              ${!unlocked ? `<span class="absolute top-1 right-1 w-5 h-5 rounded-full bg-crimson-500 text-white flex items-center justify-center text-[9px]"><i class="fa-solid fa-lock"></i></span>` : ''}
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-between py-0.5">
+              <h4 class="text-xs font-bold text-white line-clamp-2 leading-snug">${escapeHtml(m.title)}</h4>
+              <div>
+                <p class="text-[11px] text-slate-400 truncate">${escapeHtml(m.channelName)}</p>
+                <p class="text-[10px] font-mono text-violetglow-400">${m.views} • ${m.category.split(' ')[0]}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loadMoreLeftSuggestions() {
+      state.leftLimit += 12;
+      renderLeftSuggestions();
+    }
+
+    function selectMovieById(id) {
+      let found = state.customMovies.find(m => m.id === id);
+      if (!found && id.startsWith('mov-')) {
+        const idx = parseInt(id.replace('mov-', ''), 10);
+        found = getMovieByIndex(idx);
+      }
+      if (found) {
+        loadMovieIntoPlayer(found, true);
+        switchPage('watch');
+      }
+    }
+
+    function playNextSuggestedMovie() {
+      const nextIdx = (state.currentMovie.index + 1) % 10000;
+      loadMovieIntoPlayer(getMovieByIndex(nextIdx), true);
+    }
+
+    // ==================== YOUTUBE-STYLE AI CINEMA PLAYER & PAYWALL ====================
+    function loadMovieIntoPlayer(movie, autoScrollTop = true) {
+      state.currentMovie = movie;
+      state.progressPercent = 5;
+      state.previewElapsedSec = 0;
+      state.isPlaying = true;
+      document.getElementById('playerPlayIcon').className = 'fa-solid fa-pause';
+
+      document.getElementById('watchMovieTitle').textContent = movie.title;
+      document.getElementById('watchCategoryTag').textContent = movie.category;
+      document.getElementById('watchViewsTag').textContent = `${movie.views} • 100% AI Generated`;
+      document.getElementById('watchChannelName').textContent = movie.channelName;
+      document.getElementById('watchChannelAvatar').textContent = movie.channelName.slice(0, 2).toUpperCase();
+      document.getElementById('watchChannelStats').textContent = `${movie.channelMovieCount.toLocaleString()} AI Movies • ${movie.channelSubs} Subscribers`;
+      document.getElementById('watchLikesCount').textContent = movie.likes;
+      document.getElementById('watchDurationMeta').textContent = `Runtime: ${movie.duration}`;
+      document.getElementById('watchMovieDesc').textContent = movie.desc;
+      document.getElementById('playerModelBadge').textContent = `${movie.model} • 4K HDR`;
+      document.getElementById('playerTotalTime').textContent = movie.duration;
+
+      const isSubbed = state.subscribedChannels.has(movie.channelId);
+      const subBtn = document.getElementById('subscribeBtn');
+      subBtn.textContent = isSubbed ? 'Subscribed ✓' : 'Subscribe';
+      subBtn.className = isSubbed
+        ? 'ml-2 px-4 py-2 rounded-full bg-void-800 text-slate-200 border border-void-700 font-bold text-xs transition'
+        : 'ml-2 px-4 py-2 rounded-full bg-white hover:bg-slate-200 text-void-950 font-extrabold text-xs transition';
+
+      updatePlayerLockState();
+      renderLeftSuggestions();
+      if (autoScrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updatePlayerLockState() {
+      const m = state.currentMovie;
+      const unlocked = !m.isLocked || state.unlockedMovieIds.has(m.id) || Boolean(state.activePlan);
+      const badge = document.getElementById('playerPriceBadge');
+      const paywall = document.getElementById('paywallOverlay');
+
+      if (unlocked) {
+        badge.textContent = state.activePlan ? `UNLOCKED (${state.activePlan.toUpperCase()})` : 'UNLOCKED • FULL HD';
+        badge.className = 'px-2.5 py-1 rounded-lg bg-emerald-500/20 backdrop-blur border border-emerald-500/40 text-[11px] font-mono font-bold text-emerald-300';
+        paywall.classList.add('hidden');
+      } else {
+        badge.textContent = `PREVIEW • UNLOCK $${m.price.toFixed(2)}`;
+        badge.className = 'px-2.5 py-1 rounded-lg bg-crimson-500/25 backdrop-blur border border-crimson-500/50 text-[11px] font-mono font-bold text-crimson-300';
+        if (state.previewElapsedSec >= 15) {
+          document.getElementById('paywallMovieTitle').textContent = m.title;
+          document.getElementById('paywallSinglePrice').textContent = `$${m.price.toFixed(2)}`;
+          paywall.classList.remove('hidden');
+        } else {
+          paywall.classList.add('hidden');
+        }
+      }
+    }
+
+    function unlockCurrentMovieWithCard() {
+      const m = state.currentMovie;
+      if (state.cardBalance < m.price) {
+        showToast('Insufficient Movio Card balance! Top up via Mobile Banking.', 'crimson');
+        openWalletModal();
+        return;
+      }
+      state.cardBalance = Number((state.cardBalance - m.price).toFixed(2));
+      state.unlockedMovieIds.add(m.id);
+      syncWalletUi();
+      updatePlayerLockState();
+      renderLeftSuggestions();
+      renderCatalogGrid();
+      showToast(`Unlocked "${m.title}" for $${m.price.toFixed(2)} via Movio Card!`, 'emerald');
+    }
+
+    // Generative AI Cinema Canvas Animation Loop (Simulates live AI-rendered movie frames)
+    function startCinemaCanvasEngine() {
+      const canvas = document.getElementById('aiCinemaCanvas');
+      const ctx = canvas.getContext('2d');
+      let t = 0;
+
+      const aiPrompts = [
+        '[AI Scene 01]: Volumetric crimson nebula parting over orbital megastructure...',
+        '[AI Scene 02]: Holographic rain reflecting on synthetic chrome avenues...',
+        '[AI Scene 03]: Quantum core ignition — 100% neural ray-traced lighting...',
+        '[AI Scene 04]: Starfleet silhouettes crossing the violet event horizon...'
+      ];
+
+      function renderFrame() {
+        requestAnimationFrame(renderFrame);
+        if (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight) {
+          canvas.width = canvas.clientWidth || 800;
+          canvas.height = canvas.clientHeight || 450;
+        }
+        const w = canvas.width;
+        const h = canvas.height;
+        if (state.isPlaying) t += 0.018;
+
+        const pal = PALETTES[state.currentMovie.paletteIdx % PALETTES.length];
+        const bg = ctx.createRadialGradient(
+          w * (0.5 + Math.sin(t * 0.6) * 0.15),
+          h * (0.45 + Math.cos(t * 0.4) * 0.12),
+          20,
+          w * 0.5,
+          h * 0.5,
+          w * 0.75
+        );
+        bg.addColorStop(0, pal[0]);
+        bg.addColorStop(0.55, pal[1]);
+        bg.addColorStop(1, '#07070a');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // Generative AI Celestial Rings & Perspective Grid
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        for (let i = 1; i <= 5; i++) {
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(139, 92, 246, 0.28)' : 'rgba(225, 29, 72, 0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          const rx = (i * 55) + Math.sin(t + i) * 14;
+          const ry = (i * 28) + Math.cos(t + i) * 8;
+          ctx.ellipse(0, 0, rx, ry, t * 0.15 * (i % 2 === 0 ? 1 : -1), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Floating AI Energy Particles
+        for (let p = 0; p < 28; p++) {
+          const angle = (p / 28) * Math.PI * 2 + t * 0.35;
+          const dist = 70 + ((p * 29) % 190);
+          const px = Math.cos(angle) * dist;
+          const py = Math.sin(angle * 1.2) * (dist * 0.55);
+          ctx.fillStyle = p % 3 === 0 ? '#ffffff' : pal[2];
+          ctx.beginPath();
+          ctx.arc(px, py, (p % 3) + 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Update AI Subtitle prompt periodically
+        if (state.showSubtitles) {
+          const promptIdx = Math.floor(t / 3) % aiPrompts.length;
+          document.getElementById('playerSubtitleText').textContent = aiPrompts[promptIdx];
+        }
+      }
+      renderFrame();
+    }
+
+    function startPlayerClock() {
+      setInterval(() => {
+        if (!state.isPlaying) return;
+        state.progressPercent = (state.progressPercent + 0.4) % 100;
+        document.getElementById('videoTimelineSlider').value = state.progressPercent;
+
+        const totalSec = 6480;
+        const curSec = Math.floor((state.progressPercent / 100) * totalSec);
+        const mins = String(Math.floor((curSec % 3600) / 60)).padStart(2, '0');
+        const secs = String(curSec % 60).padStart(2, '0');
+        document.getElementById('playerCurrentTime').textContent = `${mins}:${secs}`;
+
+        if (state.currentMovie.isLocked && !state.unlockedMovieIds.has(state.currentMovie.id) && !state.activePlan) {
+          state.previewElapsedSec++;
+          if (state.previewElapsedSec === 15) {
+            state.isPlaying = false;
+            document.getElementById('playerPlayIcon').className = 'fa-solid fa-play';
+            updatePlayerLockState();
+          }
+        }
+      }, 1000);
+    }
+
+    function togglePlayPause() {
+      state.isPlaying = !state.isPlaying;
+      document.getElementById('playerPlayIcon').className = state.isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+    }
+
+    function scrubPlayer(val) {
+      state.progressPercent = Number(val);
+    }
+
+    function toggleMuteAudio() {
+      state.isMuted = !state.isMuted;
+      document.getElementById('playerVolumeIcon').className = state.isMuted ? 'fa-solid fa-volume-xmark text-crimson-500' : 'fa-solid fa-volume-high';
+    }
+
+    function toggleSubtitles() {
+      state.showSubtitles = !state.showSubtitles;
+      document.getElementById('playerSubtitleBox').classList.toggle('hidden', !state.showSubtitles);
+    }
+
+    function toggleFullscreenPlayer() {
+      const el = document.getElementById('playerContainer');
+      if (!document.fullscreenElement) el.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+
+    function toggleSubscribeChannel() {
+      const chId = state.currentMovie.channelId;
+      if (state.subscribedChannels.has(chId)) {
+        state.subscribedChannels.delete(chId);
+        showToast(`Unsubscribed from ${state.currentMovie.channelName}`);
+      } else {
+        state.subscribedChannels.add(chId);
+        showToast(`Subscribed to ${state.currentMovie.channelName}!`, 'emerald');
+      }
+      loadMovieIntoPlayer(state.currentMovie, false);
+    }
+
+    function toggleLikeMovie() {
+      const id = state.currentMovie.id;
+      if (state.likedMovies.has(id)) {
+        state.likedMovies.delete(id);
+        showToast('Removed like');
+      } else {
+        state.likedMovies.add(id);
+        showToast('Liked AI Movie!');
+      }
+    }
+
+    function shareCurrentMovie() {
+      const ta = document.createElement('textarea');
+      ta.value = `Watch "${state.currentMovie.title}" on Movio (100% AI Cinema)!`;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Movie link copied to clipboard!');
+    }
+
+    function postMovieComment() {
+      const input = document.getElementById('newCommentInput');
+      const text = input.value.trim();
+      if (!text) return;
+      state.comments.unshift({ author: state.userAccount.handle, text });
+      input.value = '';
+      renderComments();
+      showToast('Comment posted');
+    }
+
+    function renderComments() {
+      document.getElementById('commentsHeaderCount').textContent = `Audience Reviews (${state.comments.length})`;
+      document.getElementById('commentsListContainer').innerHTML = state.comments.map(c => `
+        <div class="p-3 rounded-xl bg-void-950 border border-void-800 space-y-1">
+          <span class="text-xs font-mono font-bold text-violetglow-400">${escapeHtml(c.author)}</span>
+          <p class="text-xs text-slate-200">${escapeHtml(c.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 10,000 MOVIES & 500 CHANNELS CATALOG VIEW ====================
+    function filterCatalogByMode(mode) {
+      state.catalogFilterMode = mode;
+      renderCatalogGrid();
+    }
+
+    function renderChannelsStrip() {
+      const strip = document.getElementById('channelsStripContainer');
+      strip.innerHTML = CHANNELS_500.slice(0, 30).map(ch => `
+        <button onclick="selectChannelFromStrip('${ch.name}')"
+                class="px-3.5 py-2 rounded-2xl bg-void-900 hover:bg-void-800 border ${ch.id === 'ch-0' ? 'border-amber-500/50' : 'border-void-700'} shrink-0 flex items-center gap-2 text-left transition">
+          <div class="w-7 h-7 rounded-full bg-gradient-to-br from-crimson-500 to-violetglow-500 flex items-center justify-center text-[10px] font-extrabold text-white">
+            ${ch.name.slice(0, 2).toUpperCase()}
+          </div>
+          <div>
+            <p class="text-xs font-bold text-white leading-tight">${escapeHtml(ch.name)}</p>
+            <p class="text-[10px] font-mono text-slate-400">${ch.movieCount.toLocaleString()} AI Movies</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function selectChannelFromStrip(name) {
+      if (name === 'Movio 5000 Studios') {
+        selectCategory('Movio 5000 Studios');
+      } else {
+        document.getElementById('globalSearchInput').value = name;
+        handleGlobalSearch(name);
+      }
+    }
+
+    function renderCatalogGrid() {
+      const movies = queryMovies(state.gridLimit);
+      document.getElementById('catalogShowingCount').textContent = `Showing ${movies.length} of 10,000 AI Movies (500 Channels)`;
+      const grid = document.getElementById('catalogMoviesGrid');
+
+      grid.innerHTML = movies.map(m => {
+        const unlocked = !m.isLocked || state.unlockedMovieIds.has(m.id) || Boolean(state.activePlan);
+        return `
+          <div onclick="selectMovieById('${m.id}')" class="bg-void-900 border border-void-700/80 hover:border-crimson-500/50 rounded-2xl overflow-hidden cursor-pointer group flex flex-col justify-between transition">
+            <div class="relative aspect-video bg-void-800 overflow-hidden">
+              <img src="${getAiThumbnailUrl(m)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" alt="${escapeHtml(m.title)}" />
+              <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/80 text-[10px] font-mono text-white">${m.duration}</span>
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded ${unlocked ? 'bg-emerald-500/90 text-void-950' : 'bg-crimson-500 text-white'} text-[10px] font-mono font-extrabold">
+                ${unlocked ? 'WATCH FREE' : `UNLOCK $${m.price.toFixed(2)}`}
+              </span>
+            </div>
+            <div class="p-3.5 space-y-1.5">
+              <h3 class="font-bold text-sm text-white line-clamp-1 group-hover:text-crimson-400 transition">${escapeHtml(m.title)}</h3>
+              <p class="text-xs text-slate-400 flex items-center gap-1">
+                <span>${escapeHtml(m.channelName)}</span>
+                <i class="fa-solid fa-circle-check text-violetglow-400 text-[10px]"></i>
+              </p>
+              <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1">
+                <span>${m.category}</span>
+                <span>${m.views}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loadMoreCatalogGrid() {
+      state.gridLimit += 24;
+      renderCatalogGrid();
+    }
+
+    // ==================== MOVIO CARD, MOBILE BANKING CONVERTER & SUBSCRIPTIONS ====================
+    function openWalletModal() {
+      syncWalletUi();
+      updateConversionPreview();
+      openModal('walletModal');
+    }
+
+    function syncWalletUi() {
+      const bal = `$${state.cardBalance.toFixed(2)}`;
+      document.getElementById('headerCardBalance').textContent = bal;
+      document.getElementById('modalCardBalance').textContent = bal;
+      const planLabel = state.activePlan ? state.activePlan.toUpperCase() : 'FREE TIER';
+      document.getElementById('headerSubBadge').textContent = planLabel;
+      document.getElementById('modalActivePlanText').textContent = planLabel;
+    }
+
+    function updateConversionPreview() {
+      const bdt = parseFloat(document.getElementById('convertBdtInput').value) || 0;
+      const usd = (bdt / 120).toFixed(2);
+      document.getElementById('convertedUsdPreview').textContent = `+$${usd}`;
+    }
+
+    function convertMobileBankingToCard() {
+      const method = document.getElementById('bankingMethodSelect').value;
+      const bdt = parseFloat(document.getElementById('convertBdtInput').value) || 0;
+      if (bdt <= 0) return;
+      const usd = Number((bdt / 120).toFixed(2));
+      state.cardBalance = Number((state.cardBalance + usd).toFixed(2));
+      syncWalletUi();
+      showToast(`Converted ৳${bdt} via ${method} → +$${usd.toFixed(2)} added to Movio Card!`, 'emerald');
+    }
+
+    function buySubscriptionPlan(planName, price) {
+      if (state.cardBalance < price) {
+        showToast(`Need $${price.toFixed(2)} on Movio Card. Convert Mobile Banking funds above!`, 'crimson');
+        return;
+      }
+      state.cardBalance = Number((state.cardBalance - price).toFixed(2));
+      state.activePlan = planName;
+      syncWalletUi();
+      updatePlayerLockState();
+      renderLeftSuggestions();
+      renderCatalogGrid();
+      closeModal('walletModal');
+      showToast(`${planName} Activated! All 10,000 AI Movies Unlocked!`, 'emerald');
+    }
+
+    // ==================== ACCOUNT SIGN UP, CHANNEL PROFILE, UPLOAD & EDIT VIDEO/THUMBNAIL ====================
+    function openAccountOrChannel() {
+      if (!state.userAccount.signedUp) {
+        openSignUpProfileModal();
+      } else {
+        switchPage('channel');
+      }
+    }
+
+    function openSignUpProfileModal() {
+      document.getElementById('accChannelNameInput').value = state.userAccount.signedUp ? state.userAccount.name : '';
+      document.getElementById('accHandleInput').value = state.userAccount.signedUp ? state.userAccount.handle : '';
+      document.getElementById('accBioInput').value = state.userAccount.bio;
+      openModal('accountModal');
+    }
+
+    function saveChannelAccount() {
+      const name = document.getElementById('accChannelNameInput').value.trim() || 'Nova AI Studio';
+      let handle = document.getElementById('accHandleInput').value.trim() || '@nova_ai';
+      if (!handle.startsWith('@')) handle = '@' + handle;
+      const bio = document.getElementById('accBioInput').value.trim() || '100% AI Cinema Creator';
+      const grad = document.getElementById('accColorSelect').value;
+
+      state.userAccount = { signedUp: true, name, handle, bio, avatarGradient: grad };
+
+      document.getElementById('headerAccountLabel').textContent = name;
+      document.getElementById('profileChannelName').textContent = name;
+      document.getElementById('profileChannelHandle').textContent = `${handle} • ${state.customMovies.length} AI Movies • 1.2K Subscribers`;
+      document.getElementById('profileChannelBio').textContent = bio;
+      const av = document.getElementById('profileBigAvatar');
+      av.textContent = name.slice(0, 2).toUpperCase();
+      av.className = `w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br ${grad} border-4 border-void-900 flex items-center justify-center text-2xl sm:text-3xl font-extrabold text-white shadow-xl`;
+
+      closeModal('accountModal');
+      switchPage('channel');
+      showToast(`Channel "${name}" updated!`, 'emerald');
+    }
+
+    function openUploadModal() {
+      openModal('uploadModal');
+    }
+
+    function publishUploadedAiMovie() {
+      const title = document.getElementById('upMovieTitle').value.trim() || 'AETHERIA: The Silicon Odyssey';
+      const category = document.getElementById('upMovieCategory').value;
+      const model = document.getElementById('upMovieModel').value;
+      const isLocked = document.getElementById('upMovieAccess').value === 'locked';
+      const paletteIdx = parseInt(document.getElementById('upMoviePalette').value, 10) || 0;
+      const desc = document.getElementById('upMovieDesc').value.trim() || '100% AI-generated cinema uploaded via Movio Creator Studio.';
+
+      if (!document.getElementById('upAiCertCheckbox').checked) {
+        showToast('Please confirm 100% AI-generated content (no real footage).', 'crimson');
+        return;
+      }
+
+      const newMovie = {
+        id: `custom-${Date.now()}`,
+        index: 0,
+        title,
+        category,
+        channelId: 'user-ch',
+        channelName: state.userAccount.name,
+        channelSubs: '1.2K',
+        channelMovieCount: state.customMovies.length + 1,
+        model,
+        isLocked,
+        price: 2.99,
+        paletteIdx,
+        thumbBadge: isLocked ? 'CARD $2.99' : 'NEW 4K AI',
+        duration: '1h 24m',
+        views: '124 views',
+        likes: '42',
+        desc
+      };
+
+      state.customMovies.unshift(newMovie);
+      closeModal('uploadModal');
+      renderMyChannelVideos();
+      renderLeftSuggestions();
+      renderCatalogGrid();
+      loadMovieIntoPlayer(newMovie, true);
+      switchPage('watch');
+      showToast(`Published AI Movie "${title}"!`, 'emerald');
+    }
+
+    function renderMyChannelVideos() {
+      const grid = document.getElementById('myChannelVideosGrid');
+      const list = state.customMovies.length > 0 ? state.customMovies : [state.currentMovie];
+
+      grid.innerHTML = list.map(m => `
+        <div class="bg-void-900 border border-void-700 rounded-2xl overflow-hidden flex flex-col justify-between">
+          <div onclick="selectMovieById('${m.id}')" class="relative aspect-video cursor-pointer">
+            <img src="${getAiThumbnailUrl(m)}" class="w-full h-full object-cover" alt="${escapeHtml(m.title)}" />
+            <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-black/80 text-[10px] font-mono text-white">${m.duration}</span>
+          </div>
+          <div class="p-4 space-y-3">
+            <div>
+              <h4 class="font-bold text-sm text-white truncate">${escapeHtml(m.title)}</h4>
+              <p class="text-[11px] font-mono text-slate-400">${m.category} • ${m.model}</p>
+            </div>
+            <button onclick="openEditVideoModal('${m.id}')" class="w-full py-2 rounded-xl bg-void-850 hover:bg-amber-500 hover:text-void-950 text-amber-400 border border-void-700 text-xs font-bold transition">
+              <i class="fa-solid fa-pen-to-square mr-1"></i> Edit Video & Thumbnail
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Edit Video & Custom Thumbnail Canvas Studio
+    function openEditVideoModal(movieId = null) {
+      const target = movieId
+        ? (state.customMovies.find(m => m.id === movieId) || state.currentMovie)
+        : state.currentMovie;
+
+      state.editingMovieId = target.id;
+      document.getElementById('editVidTitleInput').value = target.title;
+      document.getElementById('editThumbBadgeInput').value = target.thumbBadge || '4K AI PREMIERE';
+      document.getElementById('editThumbPaletteSelect').value = String(target.paletteIdx % PALETTES.length);
+      document.getElementById('editVidLockedSelect').value = String(target.isLocked);
+      renderThumbnailPreviewCanvas();
+      openModal('editVideoModal');
+    }
+
+    function renderThumbnailPreviewCanvas() {
+      const canvas = document.getElementById('thumbEditorCanvas');
+      const ctx = canvas.getContext('2d');
+      const title = document.getElementById('editVidTitleInput').value || 'AI CINEMA TITLE';
+      const badge = document.getElementById('editThumbBadgeInput').value || '4K AI';
+      const palIdx = parseInt(document.getElementById('editThumbPaletteSelect').value, 10) || 0;
+      const pal = PALETTES[palIdx];
+
+      const grad = ctx.createLinearGradient(0, 0, 480, 270);
+      grad.addColorStop(0, pal[0]);
+      grad.addColorStop(0.5, pal[1]);
+      grad.addColorStop(1, pal[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 480, 270);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(360, 110, 72, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(10,10,13,0.6)';
+      ctx.fillRect(0, 180, 480, 90);
+
+      ctx.fillStyle = '#e11d48';
+      ctx.fillRect(18, 18, 145, 28);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText(badge.slice(0, 18), 26, 36);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText(title.slice(0, 32), 20, 218);
+
+      ctx.fillStyle = '#a78bfa';
+      ctx.font = '12px monospace';
+      ctx.fillText('100% AI GENERATED • MOVIO STUDIO', 20, 245);
+    }
+
+    function saveEditedVideoAndThumbnail() {
+      const newTitle = document.getElementById('editVidTitleInput').value.trim() || state.currentMovie.title;
+      const newBadge = document.getElementById('editThumbBadgeInput').value.trim() || '4K AI';
+      const newPal = parseInt(document.getElementById('editThumbPaletteSelect').value, 10) || 0;
+      const newLocked = document.getElementById('editVidLockedSelect').value === 'true';
+
+      const applyChanges = (m) => {
+        m.title = newTitle;
+        m.thumbBadge = newBadge;
+        m.paletteIdx = newPal;
+        m.isLocked = newLocked;
+      };
+
+      applyChanges(state.currentMovie);
+      const customMatch = state.customMovies.find(m => m.id === state.editingMovieId);
+      if (customMatch) applyChanges(customMatch);
+
+      closeModal('editVideoModal');
+      loadMovieIntoPlayer(state.currentMovie, false);
+      renderMyChannelVideos();
+      renderLeftSuggestions();
+      renderCatalogGrid();
+      showToast('Updated AI Movie & Custom Thumbnail!', 'emerald');
+    }
+
+    // ==================== CLIP / CUT AI SHORT FROM MOVIE ====================
+    function openClipShortModal() {
+      document.getElementById('clipSourceMovieName').textContent = state.currentMovie.title;
+      document.getElementById('clipShortTitleInput').value = `${state.currentMovie.title.split(':')[0]} — Epic AI Cut #Shorts`;
+      openModal('clipShortModal');
+    }
+
+    function publishClippedAiShort() {
+      const title = document.getElementById('clipShortTitleInput').value.trim() || 'Epic AI Movie Cut #Shorts';
+      const start = document.getElementById('clipStartInput').value;
+      const end = document.getElementById('clipEndInput').value;
+
+      state.aiShorts.unshift({
+        id: `sh-${Date.now()}`,
+        title,
+        sourceMovie: `${state.currentMovie.title} (${start}–${end})`,
+        views: '1.1K',
+        paletteIdx: state.currentMovie.paletteIdx,
+        author: state.userAccount.name
+      });
+
+      closeModal('clipShortModal');
+      renderShortsGrid();
+      switchPage('shorts');
+      showToast('AI Short cut published to Movio Shorts!', 'emerald');
+    }
+
+    function renderShortsGrid() {
+      const grid = document.getElementById('aiShortsGrid');
+      grid.innerHTML = state.aiShorts.map(sh => {
+        const pal = PALETTES[sh.paletteIdx % PALETTES.length];
+        return `
+          <div class="bg-void-900 border border-void-700 hover:border-violetglow-500/60 rounded-3xl overflow-hidden flex flex-col justify-between transition group">
+            <div style="background: linear-gradient(155deg, ${pal[0]}, ${pal[1]}, ${pal[2]})"
+                 class="aspect-[9/16] p-4 flex flex-col justify-between relative">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur text-[10px] font-mono font-bold text-white">
+                  <i class="fa-solid fa-bolt text-violetglow-400 mr-1"></i> AI SHORT
+                </span>
+                <span class="px-2 py-0.5 rounded bg-black/60 text-[10px] font-mono text-slate-200">${sh.views}</span>
+              </div>
+
+              <div class="space-y-1.5 bg-black/60 backdrop-blur-md p-3 rounded-2xl border border-white/10">
+                <h4 class="font-extrabold text-sm text-white leading-snug">${escapeHtml(sh.title)}</h4>
+                <p class="text-[10px] font-mono text-violetglow-300 truncate">Clipped from: ${escapeHtml(sh.sourceMovie)}</p>
+                <p class="text-[11px] text-slate-300 font-semibold">${escapeHtml(sh.author)}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>```
